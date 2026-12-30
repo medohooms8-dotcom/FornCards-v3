@@ -13,10 +13,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: unzip -o FornCards-v3-source.zip
-      - run: gradle --no-daemon assembleDebug
-        working-directory: FornCards-3.0-Professional
+      - name: Unzip and build
+        run: |
+          ls -la
+          for z in *.zip; do [ -f "$z" ] && unzip -o "$z"; done
+          S=$(find . -name settings.gradle | head -n 1)
+          [ -n "$S" ] || { echo "Source zip not found"; exit 1; }
+          cd "$(dirname "$S")"
+          gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: FornCards-APK
-          path: FornCards-3.0-Professional/app/build/outputs/apk/debug/app-debug.apk
+          path: '**/app-debug.apk'
+          if-no-files-found: error
